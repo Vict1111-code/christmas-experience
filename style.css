@@ -168,3 +168,5 @@ button, .btn { font-size: 18px; min-height: 52px; letter-spacing: .01em; }
 canvas.flat { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .glowtext.on { animation: none; } }
 #words { background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(4, 8, 26, .55), rgba(4, 8, 26, 0) 75%); padding-top: 10px; padding-bottom: 24px; }
+
+[hidden] { display: none !important; }

@@ -231,7 +231,19 @@ cv.addEventListener('pointercancel', () => { if (S.holding) endHold(false); });
 
 function tri(cx, topY, w, h, col) { g.fillStyle = col; g.beginPath(); g.moveTo(cx, topY); g.lineTo(cx + w / 2, topY + h); g.lineTo(cx - w / 2, topY + h); g.closePath(); g.fill(); }
 function starShape(x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.42 : r, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); }
-function glowDot(x, y, r, col, a) { g.globalAlpha = a * 0.35; g.fillStyle = col; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; }
+function halo(x, y, R, col, a) {
+  if (a <= 0.01 || R <= 0) return;
+  const gr = g.createRadialGradient(x, y, 0, x, y, R);
+  gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); g.globalAlpha = 1;
+}
+function glowDot(x, y, r, col, a) {
+  if (r > 6) { halo(x, y, r * 3, col, a * 0.5); g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; return; }
+  const op = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter';
+  halo(x, y, r * 3, col, a * 0.45);
+  g.globalCompositeOperation = op;
+  g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1;
+}
 
 function draw(dt) {
   time += dt;
@@ -247,7 +259,7 @@ function draw(dt) {
   g.fillStyle = '#e7eeff';
   for (const s of stars) { g.globalAlpha = 0.5 + 0.5 * Math.sin(time * 1.5 + s.p); g.beginPath(); g.arc(s.x * W, s.y * Hh, s.r, 0, 7); g.fill(); }
   g.globalAlpha = 1;
-  glowDot(W * 0.15, Hh * 0.14, Math.min(W, Hh) * 0.05, '#fff4d6', 1);
+  halo(W * 0.15, Hh * 0.14, Math.min(W, Hh) * 0.16, '#9db8ff', 0.45); g.fillStyle = '#fff4d6'; g.beginPath(); g.arc(W * 0.15, Hh * 0.14, Math.min(W, Hh) * 0.05, 0, 7); g.fill();
   g.fillStyle = '#dfe8fb';
   g.beginPath(); g.ellipse(W * 0.2, L.groundY + Hh * 0.08, W * 0.7, Hh * 0.18, 0, 0, 7); g.fill();
   g.beginPath(); g.ellipse(W * 0.85, L.groundY + Hh * 0.1, W * 0.6, Hh * 0.18, 0, 0, 7); g.fill();
@@ -255,7 +267,7 @@ function draw(dt) {
 
   if (spreading) { spread = Math.min(1, spread + dt / 2.4); lightsTarget = 1; if (spread >= 1) spreading = false; }
   lightsOn += (lightsTarget - lightsOn) * Math.min(1, dt * 1.4);
-  if (lightsOn > 0.05) glowDot(L.cx, L.groundY - L.treeH * 0.45, L.treeW * 0.35, '#ffb45a', lightsOn * 0.35);
+  if (lightsOn > 0.05) halo(L.cx, L.groundY - L.treeH * 0.45, L.treeW * 0.9, '#ffb45a', lightsOn * 0.3);
   g.fillStyle = '#5a3a22'; g.fillRect(L.cx - L.treeW * 0.06, L.groundY - L.treeH * 0.12, L.treeW * 0.12, L.treeH * 0.14);
   [[1, 0.42, 0.5], [0.8, 0.62, 0.38], [0.6, 0.8, 0.3], [0.38, 1, 0.24]].forEach(([w, topF, h]) => tri(L.cx, L.groundY - L.treeH * topF, L.treeW * w, L.treeH * h, '#1f7a4d'));
   for (const b of lights) {
@@ -267,7 +279,7 @@ function draw(dt) {
   }
   const sp = 1 + (S.scene === 'finale' && !S.treeLit ? 0.12 * Math.sin(time * 4) + holdF * 0.3 : 0);
   const sa = S.treeLit ? 1 : (S.scene === 'finale' ? 0.55 + holdF * 0.45 : 0.4 + lightsOn * 0.5);
-  glowDot(L.cx, L.top - 6, L.treeW * 0.07 * sp, '#ffe38a', sa);
+  halo(L.cx, L.top - 6, L.treeW * 0.3 * sp, '#ffe38a', sa * 0.8);
   g.fillStyle = '#ffd34d'; starShape(L.cx, L.top - 6, L.treeW * 0.1 * sp);
 
   L.gifts.forEach((q, i) => {
