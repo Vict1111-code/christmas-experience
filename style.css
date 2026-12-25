@@ -113,3 +113,58 @@ dialog a { color: var(--pine); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .track { scroll-behavior: auto; }
 }
+
+/* ---------- clearer controls (v2) ---------- */
+button, .btn { font-size: 18px; min-height: 52px; letter-spacing: .01em; }
+.ghost {
+  background: rgba(8, 14, 36, .86); color: #fff;
+  border: 2px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+}
+.ghost:disabled { opacity: .45; cursor: default; }
+.outline { background: rgba(8, 14, 36, .6); color: #fff; border: 2px solid rgba(255, 255, 255, .85); }
+.outline.dark { background: #fff; color: var(--brown); border-color: rgba(42, 26, 16, .55); font-size: 16px; min-height: 48px; }
+#welcome .btn.outline { display: flex; margin: 14px auto 0; }
+.kicker, .from { color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
+.bottom p, #fHint, #hint {
+  display: inline-block; background: rgba(8, 14, 36, .88); color: #fff; font-size: 18px; font-weight: 600;
+  padding: 10px 18px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .45); text-shadow: none; max-width: 92vw;
+}
+.bottom p:empty { display: none; }
+.dots { background: rgba(8, 14, 36, .86); padding: 10px 12px; border-radius: 999px; border: 2px solid rgba(255, 255, 255, .5); }
+.dots i { width: 15px; height: 15px; background: rgba(255, 255, 255, .35); }
+.bottom .row { flex-wrap: wrap; }
+.step { font-size: clamp(28px, 7vw, 40px); text-shadow: 0 2px 4px #000, 0 0 18px rgba(0, 0, 0, .9); }
+#wish { font-size: 20px; padding: 16px 24px; border: 3px solid var(--gold); }
+#wish span { font-size: 20px; font-weight: 600; }
+#wish small { font-size: 15px; }
+.count { color: #fff; font-weight: 600; font-size: 17px; background: rgba(8,14,36,.8); padding: 8px 12px; border-radius: 999px; }
+#history h2 { text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
+.card h3 { font-size: 24px; }
+.card p { font-size: 17px; }
+.gold { color: #1d1208; }
+
+/* ---------- the words after the fireworks ---------- */
+#words { position: fixed; left: 0; right: 0; top: calc(64px + env(safe-area-inset-top)); z-index: 3; text-align: center; pointer-events: none; padding: 0 12px; }
+.glowtext {
+  margin: 0; font-family: "Mountains of Christmas", Georgia, serif; font-weight: 700; line-height: 1;
+  font-size: clamp(56px, 15vw, 132px);
+  color: #ffe69a;
+  background: linear-gradient(180deg, #fffbe6 0%, #ffd94d 45%, #ff9f1c 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 120, .9)) drop-shadow(0 0 22px rgba(255, 160, 40, .8)) drop-shadow(0 4px 2px rgba(0, 0, 0, .9));
+  opacity: 0; transform: scale(.6); transition: opacity .8s ease, transform 1s cubic-bezier(.2, 1.6, .4, 1);
+}
+#w2 { font-size: clamp(40px, 10.5vw, 96px); margin-top: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #9ae6ff 50%, #ff7ab8 100%);
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 0 6px rgba(180, 230, 255, .9)) drop-shadow(0 0 22px rgba(255, 120, 190, .8)) drop-shadow(0 4px 2px rgba(0, 0, 0, .9)); }
+.glowtext.on { opacity: 1; transform: scale(1); animation: pulse 2.4s ease-in-out 1s infinite; }
+#wName { display: block; font-size: .55em; margin-top: 4px; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* flat (no-3D) mode canvas */
+canvas.flat { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .glowtext.on { animation: none; } }
+#words { background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(4, 8, 26, .55), rgba(4, 8, 26, 0) 75%); padding-top: 10px; padding-bottom: 24px; }

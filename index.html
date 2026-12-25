@@ -9,6 +9,18 @@
 <meta property="og:title" content="A Christmas surprise for you">
 <meta property="og:description" content="Open your gifts, light the tree and launch the fireworks. Then pass it on.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://christmas-experience-five.vercel.app/">
+<meta property="og:site_name" content="A Christmas surprise">
+<meta property="og:image" content="https://christmas-experience-five.vercel.app/og.jpg">
+<meta property="og:image:secure_url" content="https://christmas-experience-five.vercel.app/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A glowing Christmas tree in the snow with fireworks, and the words A Christmas surprise for you">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Christmas surprise for you">
+<meta name="twitter:description" content="Open your gifts, light the tree and launch the fireworks. Then pass it on.">
+<meta name="twitter:image" content="https://christmas-experience-five.vercel.app/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1430'/%3E%3Cpath d='M32 8l14 22H38l12 18H14l12-18h-8z' fill='%232f9a63'/%3E%3Crect x='28' y='48' width='8' height='8' fill='%237a4a2a'/%3E%3Ccircle cx='32' cy='9' r='4' fill='%23ffcc4d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +28,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="c" aria-label="A 3D Christmas tree on a snowy hill at night"></canvas>
+<canvas id="c" aria-label="A Christmas tree on a snowy hill at night"></canvas>
 
 <!-- 0. Welcome -->
 <section id="welcome" class="screen show" aria-labelledby="wTitle">
@@ -25,7 +37,7 @@
     <h1 id="wTitle" class="title"><span>Merry Christmas,</span> <span id="wTo">my friend</span></h1>
     <p class="from">From <b id="wFrom">Victor</b></p>
     <button id="enterMusic" class="btn red big" disabled>Getting it ready…</button>
-    <button id="enterQuiet" class="link" disabled>Continue without sound</button>
+    <button id="enterQuiet" class="btn outline" disabled>Continue without sound</button>
     <p id="err" class="err" hidden></p>
   </div>
 </section>
@@ -82,7 +94,10 @@
     <button id="again" class="ghost" hidden>More fireworks</button>
   </div>
 </section>
-<p id="sr" class="sr" aria-live="polite"></p>
+<div id="words" aria-live="polite" hidden>
+  <p id="w1" class="glowtext">Merry Christmas<span id="wName"></span></p>
+  <p id="w2" class="glowtext">Happy New Year 2027</p>
+</div>
 
 <!-- 5. Pass it on -->
 <section id="pass" class="screen" aria-labelledby="pTitle">
@@ -108,8 +123,8 @@
       <p id="copied" class="note" aria-live="polite"></p>
     </div>
     <div class="row wrap end">
-      <button type="button" id="restart" class="link">Start the journey again</button>
-      <button type="button" id="creditsBtn" class="link">Music credits</button>
+      <button type="button" id="restart" class="btn outline dark">Start the journey again</button>
+      <button type="button" id="creditsBtn" class="btn outline dark">Music credits</button>
     </div>
   </form>
 </section>

@@ -3,6 +3,19 @@
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+/* Phones or browsers that can't run 3D get the simple version (flat.js) instead. */
+function canRun3D() {
+  if (/[#&]flat\b/.test(location.hash)) return false;
+  try { if (sessionStorage.getItem('xmasFlat') === '1') return false; } catch (e) {}
+  if (!window.THREE) return false;
+  try { const t = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (t.getContext('webgl') || t.getContext('experimental-webgl'))); }
+  catch (e) { return false; }
+}
+if (!canRun3D()) {
+  const fs = document.createElement('script'); fs.src = 'flat.js'; document.body.appendChild(fs);
+  return;
+}
+const toFlat = () => { try { sessionStorage.setItem('xmasFlat', '1'); location.reload(); } catch (e) { location.hash = 'flat'; location.reload(); } };
 const X = window.XMAS;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const smallScreen = Math.min(innerWidth, innerHeight) < 600;
@@ -54,6 +67,7 @@ function fillText() {
   $('wFrom').textContent = D.from;
   $('lTo').textContent = D.to || 'friend';
   $('lFrom').textContent = D.from;
+  $('wName').textContent = D.to || '';
   const body = $('lBody');
   body.textContent = '';
   D.message.split(/\n\s*\n/).forEach(par => {
@@ -176,9 +190,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: !smallScreen, powerPreference: 'high-performance' });
 } catch (e) {
-  $('err').hidden = false;
-  $('err').textContent = 'This browser cannot show 3D. Try opening the link in Chrome or Safari.';
-  $('enterMusic').textContent = 'Cannot show 3D';
+  toFlat();
   return;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, smallScreen ? 1.6 : 2));
@@ -405,111 +417,34 @@ function launchRocket(target) {
   rockets.push({ start, target: target.clone(), t: 0, dur, trail, head, hist: [] });
   whistle(dur);
 }
-function explode(pos) {
+function explode(pos, big = false) {
   burstCount++;
   const pal = fwPalettes[(Math.random() * fwPalettes.length) | 0];
   const r = Math.random();
-  const kind = r < 0.2 ? 'ring' : r < 0.4 ? 'willow' : 'peony';
-  const n = reduce ? 70 : (smallScreen ? 150 : 220);
+  const kind = big ? 'peony' : r < 0.2 ? 'ring' : r < 0.4 ? 'willow' : 'peony';
+  const n = Math.round((reduce ? 70 : (smallScreen ? 150 : 220)) * (big ? 1.7 : 1));
   if (kind === 'willow') burst(pos, [0xffcf70, 0xffb347, 0xfff2c2], n, 4.2, 1.6, 2.6, 0.2, 'willow', true);
-  else burst(pos, pal, n, kind === 'ring' ? 5.2 : 5.6, 1.1, 2.1, 0.22, kind, Math.random() < 0.5);
+  else burst(pos, pal, n, (kind === 'ring' ? 5.2 : 5.6) * (big ? 1.35 : 1), 1.1, big ? 2.8 : 2.1, big ? 0.3 : 0.22, kind, big || Math.random() < 0.5);
   // inner core
   burst(pos, [0xffffff, pal[0]], 40, 1.6, 0.6, 0.8, 0.18);
   const f = flashes[flashIdx++ % flashes.length];
   f.l.position.copy(pos); f.l.color.setHex(pal[0]); f.t = 0;
-  boom(clamp(1.1 - pos.distanceTo(camera.position) / 60, 0.5, 1));
+  boom(clamp(1.1 - pos.distanceTo(camera.position) / 60, 0.5, 1) * (big ? 1.2 : 1));
   if (scene_ === 'finale') onBurst();
 }
 
-/* sparks that spell words */
+/* the big finish: a giant burst, then glowing words on screen */
 let word = null;
-function sampleText(lines, count) {
-  const W = 1024, lh = 170, H = lh * lines.length + 40;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d');
-  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  lines.forEach((ln, i) => {
-    let fs = 150;
-    g.font = `700 ${fs}px "Mountains of Christmas", Georgia, serif`;
-    while (g.measureText(ln).width > W * 0.94 && fs > 40) { fs -= 6; g.font = `700 ${fs}px "Mountains of Christmas", Georgia, serif`; }
-    g.fillText(ln, W / 2, 20 + lh * i + lh / 2);
-  });
-  const data = g.getImageData(0, 0, W, H).data, pts = [];
-  for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) if (data[(y * W + x) * 4 + 3] > 128) pts.push([x / W - 0.5, 0.5 - y / H]);
-  const out = [];
-  for (let i = 0; i < count; i++) out.push(pts.length ? pts[(Math.random() * pts.length) | 0] : [0, 0]);
-  return { pts: out, aspect: W / H };
+function spellWords(pos) {
+  explode(pos, true);
+  setTimeout(() => { const d = new THREE.Vector3(); camera.getWorldDirection(d); explode(camera.position.clone().addScaledVector(d, 15).add(new THREE.Vector3(-4, 1.5, 0))); }, 350);
+  setTimeout(() => { const d = new THREE.Vector3(); camera.getWorldDirection(d); explode(camera.position.clone().addScaledVector(d, 15).add(new THREE.Vector3(4, 1, 0))); }, 650);
+  setTimeout(() => $('w1').classList.add('on'), 500);
+  setTimeout(() => { $('w2').classList.add('on'); bell(1046.5, 0, 0.12, 2); bell(1318.5, 0.15, 0.12, 2); }, 3000);
+  setTimeout(onWordsDone, 5200);
+  for (let k = 1; k <= 6; k++) setTimeout(() => { if (scene_ === 'finale') autoLaunch++; }, 1500 + k * 1500);
 }
-function wordTargets(lines, count) {
-  const s = sampleText(lines, count);
-  const dist = 14;
-  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
-  const right = new THREE.Vector3().crossVectors(dir, camera.up).normalize();
-  const up = new THREE.Vector3().crossVectors(right, dir).normalize();
-  const viewH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const viewW = viewH * camera.aspect;
-  let w = viewW * 0.9, h = w / s.aspect;
-  if (h > viewH * 0.5) { h = viewH * 0.5; w = h * s.aspect; }
-  const center = camera.position.clone().addScaledVector(dir, dist).addScaledVector(up, viewH * 0.12);
-  return s.pts.map(([x, y]) => center.clone().addScaledVector(right, x * w).addScaledVector(up, y * h));
-}
-function spellWords() {
-  const N = reduce ? 700 : (smallScreen ? 1100 : 1700);
-  const narrow = camera.aspect < 1;
-  const a = wordTargets(narrow ? ['Merry', 'Christmas'] : ['Merry Christmas'], N);
-  const b = wordTargets(narrow ? ['Happy New Year', '2027'] : ['Happy New Year 2027'], N);
-  const center = a.reduce((m, p) => m.add(p), new THREE.Vector3()).multiplyScalar(1 / N);
-  const pts = makePoints(N, smallScreen ? 0.13 : 0.11);
-  const p = pts.geometry.attributes.position.array, c = pts.geometry.attributes.color.array;
-  const start = [], base = new Float32Array(N * 3), tw = new Float32Array(N);
-  const cols = [0xffd166, 0xfff2c2, 0xffffff, 0xffb347];
-  for (let i = 0; i < N; i++) {
-    const s = center.clone().add(new THREE.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(0.4));
-    start.push(s); p[i * 3] = s.x; p[i * 3 + 1] = s.y; p[i * 3 + 2] = s.z;
-    const col = new THREE.Color(cols[i % cols.length]);
-    base[i * 3] = col.r; base[i * 3 + 1] = col.g; base[i * 3 + 2] = col.b;
-    tw[i] = Math.random() * 6.28;
-  }
-  c.set(base);
-  scene.add(pts);
-  word = { pts, start, a, b, base, tw, t: 0, v: null };
-  boom(1.2);
-  const f = flashes[flashIdx++ % flashes.length]; f.l.position.copy(center); f.l.color.setHex(0xffd166); f.t = 0;
-  $('sr').textContent = 'Merry Christmas. Happy New Year 2027.';
-}
-function updateWords(dt) {
-  if (!word) return;
-  const w = word; w.t += dt;
-  const p = w.pts.geometry.attributes.position.array, c = w.pts.geometry.attributes.color.array, N = w.a.length;
-  // timeline: 0-1.6 fly to words A, hold to 5.5, 5.5-7 morph to B, hold to 11.5, then fall
-  const t = w.t;
-  if (t < 11.5) {
-    let from, to, k;
-    if (t < 1.6) { from = w.start; to = w.a; k = ease(t / 1.6); }
-    else if (t < 5.5) { from = w.a; to = w.a; k = 1; }
-    else if (t < 7) { from = w.a; to = w.b; k = ease((t - 5.5) / 1.5); }
-    else { from = w.b; to = w.b; k = 1; }
-    for (let i = 0; i < N; i++) {
-      const f = from[i], g = to[i];
-      const wob = 0.015 * Math.sin(t * 3 + w.tw[i]);
-      p[i * 3] = f.x + (g.x - f.x) * k + wob; p[i * 3 + 1] = f.y + (g.y - f.y) * k + wob; p[i * 3 + 2] = f.z + (g.z - f.z) * k;
-      const s = 0.55 + 0.45 * Math.sin(t * 6 + w.tw[i]);
-      c[i * 3] = w.base[i * 3] * s; c[i * 3 + 1] = w.base[i * 3 + 1] * s; c[i * 3 + 2] = w.base[i * 3 + 2] * s;
-    }
-  } else {
-    if (!w.v) { w.v = []; for (let i = 0; i < N; i++) w.v.push(new THREE.Vector3(rand(-0.6, 0.6), rand(-0.2, 0.6), rand(-0.6, 0.6))); onWordsDone(); }
-    const fade = Math.max(0, 1 - (t - 11.5) / 2.5);
-    for (let i = 0; i < N; i++) {
-      const v = w.v[i]; v.y -= 1.2 * dt;
-      p[i * 3] += v.x * dt; p[i * 3 + 1] += v.y * dt; p[i * 3 + 2] += v.z * dt;
-      const s = fade * (0.5 + 0.5 * Math.sin(t * 12 + w.tw[i]));
-      c[i * 3] = w.base[i * 3] * s; c[i * 3 + 1] = w.base[i * 3 + 1] * s; c[i * 3 + 2] = w.base[i * 3 + 2] * s;
-    }
-    if (fade <= 0) { scene.remove(w.pts); w.pts.geometry.dispose(); w.pts.material.dispose(); word = null; }
-  }
-  w.pts.geometry.attributes.position.needsUpdate = true;
-  w.pts.geometry.attributes.color.needsUpdate = true;
-}
+function updateWords() {}
 
 /* ------------------------------------------------------------------ camera */
 const target = new THREE.Vector3(0, 1.9, 0);
@@ -688,7 +623,7 @@ function lightTree() {
 function startFireworks() {
   fireworksOn = true;
   tTarget.set(0, 4.2, 0); tPhi = 1.42; tRad = baseRad + 4; zoomed = false;
-  $('fHint').textContent = 'Tap the sky to launch fireworks.';
+  $('fHint').textContent = 'Tap anywhere in the sky to launch fireworks!';
   $('stepName').textContent = 'Fireworks';
   autoLaunch = 2;
 }
@@ -729,6 +664,7 @@ function go(s) {
   Object.entries(bars).forEach(([k, id]) => $(id).classList.toggle('show', k === s));
   $('hud').classList.toggle('on', s !== 'welcome');
   $('stepName').textContent = stepNames[s] || '';
+  $('words').hidden = s !== 'finale';
   if (s === 'gifts') { tTarget.set(0, 1.9, 0); tPhi = 1.2; tRad = baseRad; }
   if (s === 'letter' || s === 'history') { tTarget.set(0, 2.2, 0); tPhi = 1.15; tRad = baseRad + 3; }
   if (s === 'finale') { tTarget.set(0, 2.4, 0); tPhi = 1.25; tRad = baseRad + 1; }
@@ -916,7 +852,7 @@ function loop() {
       scene.remove(r.trail); scene.remove(r.head);
       r.trail.geometry.dispose(); r.trail.material.dispose(); r.head.material.dispose();
       rockets.splice(j, 1);
-      if (r.final) spellWords(); else explode(pos);
+      if (r.final) spellWords(pos); else explode(pos);
     }
   }
 
