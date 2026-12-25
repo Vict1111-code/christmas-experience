@@ -458,6 +458,7 @@ function hUpdate() {
   const mid = track.scrollLeft + track.clientWidth / 2;
   let best = 0, bd = Infinity;
   cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+  if (track.clientWidth > 0 && track.scrollWidth > track.clientWidth && track.scrollLeft >= track.scrollWidth - track.clientWidth - 4) best = cards.length - 1;
   hIndex = best;
   $('hCount').textContent = `${best + 1} of ${cards.length}`;
   $('hPrev').disabled = best === 0;
