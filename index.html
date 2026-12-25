@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1430">
+<title>A Christmas surprise for you</title>
+<meta name="description" content="A 3D Christmas journey: open gifts under a glowing tree, read a letter, travel through the history of Christmas, light the tree and launch fireworks. Then pass it on.">
+<meta property="og:title" content="A Christmas surprise for you">
+<meta property="og:description" content="Open your gifts, light the tree and launch the fireworks. Then pass it on.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1430'/%3E%3Cpath d='M32 8l14 22H38l12 18H14l12-18h-8z' fill='%232f9a63'/%3E%3Crect x='28' y='48' width='8' height='8' fill='%237a4a2a'/%3E%3Ccircle cx='32' cy='9' r='4' fill='%23ffcc4d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="A 3D Christmas tree on a snowy hill at night"></canvas>
+
+<!-- 0. Welcome -->
+<section id="welcome" class="screen show" aria-labelledby="wTitle">
+  <div class="panel center">
+    <p class="kicker">A Christmas surprise</p>
+    <h1 id="wTitle" class="title"><span>Merry Christmas,</span> <span id="wTo">my friend</span></h1>
+    <p class="from">From <b id="wFrom">Victor</b></p>
+    <button id="enterMusic" class="btn red big" disabled>Getting it ready…</button>
+    <button id="enterQuiet" class="link" disabled>Continue without sound</button>
+    <p id="err" class="err" hidden></p>
+  </div>
+</section>
+
+<!-- top bar -->
+<header id="hud">
+  <p id="stepName" class="step"></p>
+  <div class="tools">
+    <button id="snd" class="ghost" aria-pressed="true">Sound on</button>
+  </div>
+</header>
+
+<!-- 1. Tree and gifts -->
+<section id="giftsBar" class="bottom">
+  <p id="hint">Drag to look around. Tap a gift to open it.</p>
+  <div class="row">
+    <div class="dots" id="dots" aria-label="Gifts opened"></div>
+    <button id="nextGift" class="ghost">Open a gift</button>
+    <button id="toLetter" class="btn gold" hidden>Read your letter</button>
+  </div>
+</section>
+<div id="wish" aria-live="polite"><small>A wish for you</small><span id="wishText"></span></div>
+
+<!-- 2. Letter -->
+<section id="letter" class="screen" aria-labelledby="lTitle">
+  <article class="paper">
+    <h2 id="lTitle" class="title">Dear <span id="lTo">friend</span>,</h2>
+    <div id="lBody"></div>
+    <p class="sig">Warm wishes,<br><span id="lFrom">Victor</span></p>
+    <button id="toHistory" class="btn green">Christmas through time</button>
+  </article>
+</section>
+
+<!-- 3. Christmas through time -->
+<section id="history" class="screen" aria-labelledby="hTitle">
+  <div class="hwrap">
+    <h2 id="hTitle" class="title">Christmas through time</h2>
+    <div id="track" class="track" tabindex="0" aria-label="Story of Christmas, swipe to move"></div>
+    <div class="row">
+      <button id="hPrev" class="ghost" aria-label="Previous">Back</button>
+      <span id="hCount" class="count">1 of 8</span>
+      <button id="hNext" class="ghost" aria-label="Next">Next</button>
+    </div>
+    <button id="toFinale" class="btn gold" hidden>Light the tree</button>
+  </div>
+</section>
+
+<!-- 4. Light the tree and fireworks -->
+<section id="finaleBar" class="bottom">
+  <p id="fHint">Tap and hold the star to light the tree.</p>
+  <div class="row">
+    <button id="holdBtn" class="btn gold"><span class="ring"><i id="holdFill"></i></span>Hold to light the tree</button>
+    <button id="toPass" class="btn red" hidden>Pass it on</button>
+    <button id="again" class="ghost" hidden>More fireworks</button>
+  </div>
+</section>
+<p id="sr" class="sr" aria-live="polite"></p>
+
+<!-- 5. Pass it on -->
+<section id="pass" class="screen" aria-labelledby="pTitle">
+  <form id="passForm" class="paper form" novalidate>
+    <h2 id="pTitle" class="title">Pass it on</h2>
+    <p class="lead">Make your own link for a friend. They get the whole journey with your names, your message and your wishes.</p>
+    <label>Friend's name<input id="fTo" maxlength="40" autocomplete="off" placeholder="Ada"></label>
+    <label>Your name<input id="fFrom" maxlength="40" autocomplete="name" placeholder="Your name"></label>
+    <label>Your message<textarea id="fMsg" maxlength="600" rows="6"></textarea></label>
+    <details>
+      <summary>Change the 5 wishes</summary>
+      <div id="fWishes"></div>
+    </details>
+    <button class="btn red big" type="submit">Make my link</button>
+    <div id="out" hidden>
+      <p class="lead">Your link is ready. Send it to <b id="oTo"></b>.</p>
+      <input id="oLink" readonly aria-label="Your link">
+      <div class="row wrap">
+        <button type="button" id="copy" class="btn green">Copy link</button>
+        <button type="button" id="share" class="btn gold" hidden>Share</button>
+        <a id="wa" class="btn wa" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <p id="copied" class="note" aria-live="polite"></p>
+    </div>
+    <div class="row wrap end">
+      <button type="button" id="restart" class="link">Start the journey again</button>
+      <button type="button" id="creditsBtn" class="link">Music credits</button>
+    </div>
+  </form>
+</section>
+
+<dialog id="credits">
+  <h3>Credits</h3>
+  <p>"Carol of the Bells" (Mykola Leontovych), played by the United States Air Force Band of the Rockies, 1993. Public domain. <a href="https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3" target="_blank" rel="noopener">Source</a>.</p>
+  <p>"Jingle Bells" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Attribution 3.0</a>. <a href="https://commons.wikimedia.org/wiki/File:Jingle_Bells_(ISRC_USUAN1100187).mp3" target="_blank" rel="noopener">Source</a>.</p>
+  <p>3D by <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT). Everything else made by hand in code.</p>
+  <form method="dialog"><button class="btn green">Close</button></form>
+</dialog>
+
+<audio id="mCalm" preload="none" loop>
+  <source src="https://upload.wikimedia.org/wikipedia/commons/3/32/Carol_of_the_Bells_-_Concert_Band_-_United_States_Air_Force_Band_of_the_Rockies.mp3" type="audio/mpeg">
+</audio>
+<audio id="mBright" preload="none" loop>
+  <source src="https://upload.wikimedia.org/wikipedia/commons/4/4d/Jingle_Bells_%28ISRC_USUAN1100187%29.mp3" type="audio/mpeg">
+</audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
