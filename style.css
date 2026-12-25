@@ -167,6 +167,8 @@ button, .btn { font-size: 18px; min-height: 52px; letter-spacing: .01em; }
 /* flat (no-3D) mode canvas */
 canvas.flat { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .glowtext.on { animation: none; } }
-#words { background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(4, 8, 26, .55), rgba(4, 8, 26, 0) 75%); padding-top: 10px; padding-bottom: 24px; }
+#words { padding-top: 10px; padding-bottom: 24px; transition: background-color .8s; }
+#words.lit { background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(4, 8, 26, .55), rgba(4, 8, 26, 0) 75%); }
 
 [hidden] { display: none !important; }
+#hint:empty, #fHint:empty, .bottom p:empty { display: none !important; }

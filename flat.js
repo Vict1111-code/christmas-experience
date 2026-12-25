@@ -404,7 +404,7 @@ function showWords() {
   launchTo(W / 2, Hh * 0.32, true);
   setTimeout(() => launchTo(W * 0.25, Hh * 0.22), 450);
   setTimeout(() => launchTo(W * 0.75, Hh * 0.24), 800);
-  setTimeout(() => $('w1').classList.add('on'), 1500);
+  setTimeout(() => { $('words').classList.add('lit'); $('w1').classList.add('on'); }, 1500);
   setTimeout(() => { $('w2').classList.add('on'); bell(1046.5, 0, 0.12, 2); bell(1318.5, 0.15, 0.12, 2); }, 4000);
   setTimeout(() => {
     $('stepName').textContent = 'Merry Christmas!';
@@ -421,6 +421,7 @@ const bars = { gifts: 'giftsBar', finale: 'finaleBar' };
 const stepNames = { gifts: 'Your gifts', finale: 'Light the tree' };
 function go(s) {
   S.scene = s;
+  $('wish').classList.remove('show');
   screens.forEach(id => $(id).classList.toggle('show', id === s));
   Object.entries(bars).forEach(([k, id]) => $(id).classList.toggle('show', k === s));
   $('hud').classList.toggle('on', s !== 'welcome');

@@ -439,7 +439,7 @@ function spellWords(pos) {
   explode(pos, true);
   setTimeout(() => { const d = new THREE.Vector3(); camera.getWorldDirection(d); explode(camera.position.clone().addScaledVector(d, 15).add(new THREE.Vector3(-4, 1.5, 0))); }, 350);
   setTimeout(() => { const d = new THREE.Vector3(); camera.getWorldDirection(d); explode(camera.position.clone().addScaledVector(d, 15).add(new THREE.Vector3(4, 1, 0))); }, 650);
-  setTimeout(() => $('w1').classList.add('on'), 500);
+  setTimeout(() => { $('words').classList.add('lit'); $('w1').classList.add('on'); }, 500);
   setTimeout(() => { $('w2').classList.add('on'); bell(1046.5, 0, 0.12, 2); bell(1318.5, 0.15, 0.12, 2); }, 3000);
   setTimeout(onWordsDone, 5200);
   for (let k = 1; k <= 6; k++) setTimeout(() => { if (scene_ === 'finale') autoLaunch++; }, 1500 + k * 1500);
@@ -660,6 +660,7 @@ const bars = { gifts: 'giftsBar', finale: 'finaleBar' };
 const stepNames = { gifts: 'Your gifts', letter: '', history: '', finale: 'Light the tree', pass: '' };
 function go(s) {
   scene_ = s;
+  $('wish').classList.remove('show');
   screens.forEach(id => $(id).classList.toggle('show', id === s));
   Object.entries(bars).forEach(([k, id]) => $(id).classList.toggle('show', k === s));
   $('hud').classList.toggle('on', s !== 'welcome');
